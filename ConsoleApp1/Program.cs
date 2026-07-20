@@ -1,0 +1,97 @@
+using MyModularity.Encryption4;
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Web.Script.Serialization;
+
+namespace ConsoleApp1
+{
+    /// <summary>
+    /// Kettle SM4 解密工具
+    ///
+    /// 从 stdin 读取 JSON 数组，自动识别以 encryv1_ 开头的加密字段并解密，
+    /// 将解密后的完整 JSON 数组输出到 stdout。
+    /// 支持批量处理，最大约 1000 条记录。
+    ///
+    /// 密钥固定: wanda_A0000000000001000000000000000002
+    /// 密文前缀: encryv1_
+    ///
+    /// 用法: KettleSM4Decryptor.exe < input.json > output.json
+    /// 或通过管道: type input.json | KettleSM4Decryptor.exe
+    /// </summary>
+    class Program
+    {
+        /// <summary>固定 SM4 解密密钥</summary>
+        private const string SM4_KEY = "wanda_A0000000000001000000000000000002";
+
+        /// <summary>密文固定前缀，传入的值会被自动检测并拼接</summary>
+        private const string CIPHER_PREFIX = "encryv1_";
+
+        static int Main(string[] args)
+        {
+            try
+            {
+                // 从 stdin 读取完整 JSON 输入
+                string inputJson = Console.In.ReadToEnd();
+
+                // 空输入直接返回空数组
+                if (string.IsNullOrWhiteSpace(inputJson))
+                {
+                    Console.WriteLine("[]");
+                    return 0;
+                }
+
+                // 解析 JSON 数组
+                var serializer = new JavaScriptSerializer();
+                var rows = serializer.Deserialize<List<Dictionary<string, object>>>(inputJson);
+
+                if (rows == null || rows.Count == 0)
+                {
+                    Console.WriteLine("[]");
+                    return 0;
+                }
+
+                // 初始化解密器（复用同一实例处理所有行）
+                SM4Service sm4 = new SM4Service();
+
+                // 逐行扫描，自动识别 encryv1_ 开头的字段并解密
+                foreach (var row in rows)
+                {
+                    // 复制键列表，避免遍历时修改集合
+                    var keys = new List<string>(row.Keys);
+
+                    foreach (var key in keys)
+                    {
+                        var value = row[key];
+
+                        // 只处理字符串类型且以 encryv1_ 开头的值
+                        string strValue = value as string;
+                        if (strValue != null && strValue.StartsWith(CIPHER_PREFIX))
+                        {
+                            try
+                            {
+                                string decrypted = sm4.DecryptByJava(strValue, SM4_KEY);
+                                row[key] = decrypted;
+                            }
+                            catch (Exception ex)
+                            {
+                                // 解密失败：保留原值，错误信息写入 stderr
+                                Console.Error.WriteLine(string.Format("[WARN] 字段 \"{0}\" 解密失败: {1}", key, ex.Message));
+                            }
+                        }
+                    }
+                }
+
+                // 输出解密后的完整 JSON
+                string outputJson = serializer.Serialize(rows);
+                Console.WriteLine(outputJson);
+                return 0;
+            }
+            catch (Exception ex)
+            {
+                Console.Error.WriteLine(string.Format("[ERROR] {0}", ex.Message));
+                return 1;
+            }
+        }
+    }
+}

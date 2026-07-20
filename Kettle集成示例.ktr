@@ -1,0 +1,711 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<transformation>
+  <info>
+    <name>SM4数据解密示例</name>
+    <description/>
+    <extended_description>
+      == 使用说明 ==
+      1. 打开 Kettle Spoon → 文件 → 打开 → 选择本文件
+      2. 在左侧「主对象树」中创建数据库连接
+      3. 双击「表输入」步骤，修改 SQL 和数据库连接
+      4. 双击「拼接JSON」步骤，修改 fieldNames 列表（改为你的字段名）
+      5. 双击「调用解密EXE」步骤，确认程序路径正确
+      6. 双击「解析解密结果」步骤，修改字段列表（改为你的字段名）
+      7. 点击运行
+
+      == 原理 ==
+      表输入 → 拼成JSON → EXE自动识别加密字段解密 → 解析结果
+
+      == 注意 ==
+      本转换文件需要根据实际表结构调整字段列表。
+    </extended_description>
+    <trans_version>1.0</trans_version>
+    <trans_type>Normal</trans_type>
+    <directory>&#x2f;</directory>
+    <parameters>
+      <parameter>
+        <name>EXE_PATH</name>
+        <default_value>D:\KettleSM4Decryptor\KettleSM4Decryptor.exe</default_value>
+        <description>解密工具的 EXE 路径</description>
+      </parameter>
+    </parameters>
+    <log>
+      <trans-log-table>
+        <connection/>
+        <schema/>
+        <table/>
+        <size_limit_lines/>
+        <interval/>
+        <timeout_days/>
+        <field>
+          <id>ID_BATCH</id>
+          <enabled>Y</enabled>
+          <name>ID_BATCH</name>
+        </field>
+        <field>
+          <id>CHANNEL_ID</id>
+          <enabled>Y</enabled>
+          <name>CHANNEL_ID</name>
+        </field>
+        <field>
+          <id>TRANSNAME</id>
+          <enabled>Y</enabled>
+          <name>TRANSNAME</name>
+        </field>
+        <field>
+          <id>STATUS</id>
+          <enabled>Y</enabled>
+          <name>STATUS</name>
+        </field>
+        <field>
+          <id>LINES_READ</id>
+          <enabled>Y</enabled>
+          <name>LINES_READ</name>
+        </field>
+        <field>
+          <id>LINES_WRITTEN</id>
+          <enabled>Y</enabled>
+          <name>LINES_WRITTEN</name>
+        </field>
+        <field>
+          <id>LINES_UPDATED</id>
+          <enabled>Y</enabled>
+          <name>LINES_UPDATED</name>
+        </field>
+        <field>
+          <id>LINES_INPUT</id>
+          <enabled>Y</enabled>
+          <name>LINES_INPUT</name>
+        </field>
+        <field>
+          <id>LINES_OUTPUT</id>
+          <enabled>Y</enabled>
+          <name>LINES_OUTPUT</name>
+        </field>
+        <field>
+          <id>LINES_REJECTED</id>
+          <enabled>Y</enabled>
+          <name>LINES_REJECTED</name>
+        </field>
+        <field>
+          <id>ERRORS</id>
+          <enabled>Y</enabled>
+          <name>ERRORS</name>
+        </field>
+        <field>
+          <id>STARTDATE</id>
+          <enabled>Y</enabled>
+          <name>STARTDATE</name>
+        </field>
+        <field>
+          <id>ENDDATE</id>
+          <enabled>Y</enabled>
+          <name>ENDDATE</name>
+        </field>
+        <field>
+          <id>LOGDATE</id>
+          <enabled>Y</enabled>
+          <name>LOGDATE</name>
+        </field>
+        <field>
+          <id>DEPDATE</id>
+          <enabled>Y</enabled>
+          <name>DEPDATE</name>
+        </field>
+        <field>
+          <id>REPLAYDATE</id>
+          <enabled>Y</enabled>
+          <name>REPLAYDATE</name>
+        </field>
+        <field>
+          <id>LOG_FIELD</id>
+          <enabled>Y</enabled>
+          <name>LOG_FIELD</name>
+        </field>
+        <field>
+          <id>EXECUTING_SERVER</id>
+          <enabled>N</enabled>
+          <name>EXECUTING_SERVER</name>
+        </field>
+        <field>
+          <id>EXECUTING_USER</id>
+          <enabled>N</enabled>
+          <name>EXECUTING_USER</name>
+        </field>
+        <field>
+          <id>CLIENT</id>
+          <enabled>N</enabled>
+          <name>CLIENT</name>
+        </field>
+      </trans-log-table>
+      <perf-log-table>
+        <connection/>
+        <schema/>
+        <table/>
+        <interval/>
+        <timeout_days/>
+        <field>
+          <id>ID_BATCH</id>
+          <enabled>Y</enabled>
+          <name>ID_BATCH</name>
+        </field>
+        <field>
+          <id>SEQ_NR</id>
+          <enabled>Y</enabled>
+          <name>SEQ_NR</name>
+        </field>
+        <field>
+          <id>LOGDATE</id>
+          <enabled>Y</enabled>
+          <name>LOGDATE</name>
+        </field>
+        <field>
+          <id>TRANSNAME</id>
+          <enabled>Y</enabled>
+          <name>TRANSNAME</name>
+        </field>
+        <field>
+          <id>STEPNAME</id>
+          <enabled>Y</enabled>
+          <name>STEPNAME</name>
+        </field>
+        <field>
+          <id>STEP_COPY</id>
+          <enabled>Y</enabled>
+          <name>STEP_COPY</name>
+        </field>
+        <field>
+          <id>LINES_READ</id>
+          <enabled>Y</enabled>
+          <name>LINES_READ</name>
+        </field>
+        <field>
+          <id>LINES_WRITTEN</id>
+          <enabled>Y</enabled>
+          <name>LINES_WRITTEN</name>
+        </field>
+        <field>
+          <id>LINES_UPDATED</id>
+          <enabled>Y</enabled>
+          <name>LINES_UPDATED</name>
+        </field>
+        <field>
+          <id>LINES_INPUT</id>
+          <enabled>Y</enabled>
+          <name>LINES_INPUT</name>
+        </field>
+        <field>
+          <id>LINES_OUTPUT</id>
+          <enabled>Y</enabled>
+          <name>LINES_OUTPUT</name>
+        </field>
+        <field>
+          <id>LINES_REJECTED</id>
+          <enabled>Y</enabled>
+          <name>LINES_REJECTED</name>
+        </field>
+        <field>
+          <id>ERRORS</id>
+          <enabled>Y</enabled>
+          <name>ERRORS</name>
+        </field>
+        <field>
+          <id>INPUT_BUFFER_ROWS</id>
+          <enabled>Y</enabled>
+          <name>INPUT_BUFFER_ROWS</name>
+        </field>
+        <field>
+          <id>OUTPUT_BUFFER_ROWS</id>
+          <enabled>Y</enabled>
+          <name>OUTPUT_BUFFER_ROWS</name>
+        </field>
+      </perf-log-table>
+      <step-log-table>
+        <connection/>
+        <schema/>
+        <table/>
+        <size_limit_lines/>
+        <timeout_days/>
+        <field>
+          <id>ID_BATCH</id>
+          <enabled>Y</enabled>
+          <name>ID_BATCH</name>
+        </field>
+        <field>
+          <id>CHANNEL_ID</id>
+          <enabled>Y</enabled>
+          <name>CHANNEL_ID</name>
+        </field>
+        <field>
+          <id>LOG_DATE</id>
+          <enabled>Y</enabled>
+          <name>LOG_DATE</name>
+        </field>
+        <field>
+          <id>TRANSNAME</id>
+          <enabled>Y</enabled>
+          <name>TRANSNAME</name>
+        </field>
+        <field>
+          <id>STEPNAME</id>
+          <enabled>Y</enabled>
+          <name>STEPNAME</name>
+        </field>
+        <field>
+          <id>STEP_COPY</id>
+          <enabled>Y</enabled>
+          <name>STEP_COPY</name>
+        </field>
+        <field>
+          <id>LINES_READ</id>
+          <enabled>Y</enabled>
+          <name>LINES_READ</name>
+        </field>
+        <field>
+          <id>LINES_WRITTEN</id>
+          <enabled>Y</enabled>
+          <name>LINES_WRITTEN</name>
+        </field>
+        <field>
+          <id>LINES_UPDATED</id>
+          <enabled>Y</enabled>
+          <name>LINES_UPDATED</name>
+        </field>
+        <field>
+          <id>LINES_INPUT</id>
+          <enabled>Y</enabled>
+          <name>LINES_INPUT</name>
+        </field>
+        <field>
+          <id>LINES_OUTPUT</id>
+          <enabled>Y</enabled>
+          <name>LINES_OUTPUT</name>
+        </field>
+        <field>
+          <id>LINES_REJECTED</id>
+          <enabled>Y</enabled>
+          <name>LINES_REJECTED</name>
+        </field>
+        <field>
+          <id>ERRORS</id>
+          <enabled>Y</enabled>
+          <name>ERRORS</name>
+        </field>
+        <field>
+          <id>INPUT_BUFFER_ROWS</id>
+          <enabled>Y</enabled>
+          <name>INPUT_BUFFER_ROWS</name>
+        </field>
+        <field>
+          <id>OUTPUT_BUFFER_ROWS</id>
+          <enabled>Y</enabled>
+          <name>OUTPUT_BUFFER_ROWS</name>
+        </field>
+      </step-log-table>
+      <metrics-log-table>
+        <connection/>
+        <schema/>
+        <table/>
+        <timeout_days/>
+        <field>
+          <id>ID_BATCH</id>
+          <enabled>Y</enabled>
+          <name>ID_BATCH</name>
+        </field>
+        <field>
+          <id>CHANNEL_ID</id>
+          <enabled>Y</enabled>
+          <name>CHANNEL_ID</name>
+        </field>
+        <field>
+          <id>LOG_DATE</id>
+          <enabled>Y</enabled>
+          <name>LOG_DATE</name>
+        </field>
+        <field>
+          <id>TRANSNAME</id>
+          <enabled>Y</enabled>
+          <name>TRANSNAME</name>
+        </field>
+        <field>
+          <id>STEPNAME</id>
+          <enabled>Y</enabled>
+          <name>STEPNAME</name>
+        </field>
+        <field>
+          <id>STEP_COPY</id>
+          <enabled>Y</enabled>
+          <name>STEP_COPY</name>
+        </field>
+        <field>
+          <id>LINES_READ</id>
+          <enabled>Y</enabled>
+          <name>LINES_READ</name>
+        </field>
+        <field>
+          <id>LINES_WRITTEN</id>
+          <enabled>Y</enabled>
+          <name>LINES_WRITTEN</name>
+        </field>
+        <field>
+          <id>LINES_UPDATED</id>
+          <enabled>Y</enabled>
+          <name>LINES_UPDATED</name>
+        </field>
+        <field>
+          <id>LINES_INPUT</id>
+          <enabled>Y</enabled>
+          <name>LINES_INPUT</name>
+        </field>
+        <field>
+          <id>LINES_OUTPUT</id>
+          <enabled>Y</enabled>
+          <name>LINES_OUTPUT</name>
+        </field>
+        <field>
+          <id>LINES_REJECTED</id>
+          <enabled>Y</enabled>
+          <name>LINES_REJECTED</name>
+        </field>
+        <field>
+          <id>ERRORS</id>
+          <enabled>Y</enabled>
+          <name>ERRORS</name>
+        </field>
+        <field>
+          <id>INPUT_BUFFER_ROWS</id>
+          <enabled>Y</enabled>
+          <name>INPUT_BUFFER_ROWS</name>
+        </field>
+        <field>
+          <id>OUTPUT_BUFFER_ROWS</id>
+          <enabled>Y</enabled>
+          <name>OUTPUT_BUFFER_ROWS</name>
+        </field>
+      </metrics-log-table>
+    </log>
+    <maxdate>
+      <connection/>
+      <table/>
+      <field/>
+      <offset>0.0</offset>
+      <maxdiff>0.0</maxdiff>
+    </maxdate>
+    <size_rowset>10000</size_rowset>
+    <sleep_time>50</sleep_time>
+    <unique_connections>N</unique_connections>
+    <feedback_shown>Y</feedback_shown>
+    <feedback_size>50000</feedback_size>
+    <using_thread_priorities>Y</using_thread_priorities>
+    <shared_objects>
+      <connections/>
+      <steps/>
+      <partition_schemas/>
+      <cluster_schemas/>
+      <slave_servers/>
+    </shared_objects>
+    <dependencies/>
+    <partitionschemas/>
+    <slaveservers/>
+    <clusterschemas/>
+    <notepads>
+      <notepad>
+        <note>=== 使用说明 ============================================
+
+本转换文件包含完整的解密流程，包含 4 个步骤：
+
+  ① 表输入 → ② 拼接JSON → ③ 调用解密EXE → ④ 解析解密结果
+
+使用前需要修改：
+  · 步骤①：配置数据库连接和 SQL
+  · 步骤②：修改 JavaScript 中的字段名列表
+  · 步骤③：确认 EXE 路径（默认 D:\KettleSM4Decryptor\）
+  · 步骤④：修改输出字段名列表
+
+每个步骤上都有详细的注释说明。</note>
+        <xloc>80</xloc>
+        <yloc>32</yloc>
+        <width>680</width>
+        <heigth>180</heigth>
+        <fontname>Microsoft YaHei</fontname>
+        <fontsize>10</fontsize>
+        <fontbold>N</fontbold>
+        <fontitalic>N</fontitalic>
+        <fontcolor>#000000</fontcolor>
+        <backgroundcolor>#FFFFFF</backgroundcolor>
+        <bordercolor>#000000</bordercolor>
+        <drawshadow>N</drawshadow>
+      </notepad>
+    </notepads>
+    <attributes/>
+  </info>
+  <order>
+    <hop>
+      <from>表输入</from>
+      <to>拼接JSON</to>
+      <enabled>Y</enabled>
+    </hop>
+    <hop>
+      <from>拼接JSON</from>
+      <to>调用解密EXE</to>
+      <enabled>Y</enabled>
+    </hop>
+    <hop>
+      <from>调用解密EXE</from>
+      <to>解析解密结果</to>
+      <enabled>Y</enabled>
+    </hop>
+  </order>
+  <step>
+    <name>表输入</name>
+    <type>TableInput</type>
+    <description>【修改】配置数据库连接和 SQL，从数据库读取需要解密的数据</description>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partition>
+      <partition_type>none</partition_type>
+      <partition_size_per_row>Y</partition_size_per_row>
+    </partition>
+    <SQL><![CDATA[SELECT
+    id,
+    name,       -- 加密字段（name 中带 encryv1_ 前缀）
+    phone,      -- 加密字段（phone 中带 encryv1_ 前缀）
+    email,      -- 明文字段
+    age,
+    address,
+    create_time
+FROM your_table_name
+WHERE create_time >= '2026-01-01']]></SQL>
+    <limit>1000</limit>
+    <lookup>N</lookup>
+    <execute_each_row>N</execute_each_row>
+    <variables_active>N</variables_active>
+    <lazy_conversion_active>N</lazy_conversion_active>
+    <step_type>
+      <GUI>
+        <xloc>128</xloc>
+        <yloc>160</yloc>
+      </GUI>
+    </step_type>
+  </step>
+  <step>
+    <name>拼接JSON</name>
+    <type>ScriptValueMod</type>
+    <description>【修改】将数据库查出的数据拼接成 JSON 字符串，输出到 json_payload 字段</description>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partition>
+      <partition_type>none</partition_type>
+      <partition_size_per_row>Y</partition_size_per_row>
+    </partition>
+    <fields>
+      <field>
+        <name>json_payload</name>
+        <type>String</type>
+        <length>-1</length>
+        <precision>-1</precision>
+      </field>
+    </fields>
+    <jsScripts>
+      <jsScript>
+        <jsScript_filename/>
+        <jsScript_name>生成JSON</jsScript_name>
+        <jsScript_text><![CDATA[// ========================================
+// 【修改】将下面的字段名改为你实际的字段名
+// ========================================
+var fieldNames = ["id","name","phone","email","age","address","create_time"];
+
+var obj = {};
+for (var f = 0; f < fieldNames.length; f++) {
+    var fn = fieldNames[f];
+    var val = get_row() == null ? null : getValue(row, fn);
+    // 空值转为空字符串
+    obj[fn] = val == null ? "" : String(val);
+}
+
+// 将当前行转换成 JSON
+var jsonArray = "[" + JSON.stringify(obj) + "]";
+
+// 如果是第一行，开始 JSON 数组；否则拼接
+if (getProcessCount("r") == 1) {
+    // 第一行，用变量存储所有行的 JSON
+    setVariable("json_rows", jsonArray, "r");
+} else {
+    var rows = getVariable("json_rows", "[]");
+    // 去掉结尾的 ]，拼接新行
+    rows = rows.substring(0, rows.length - 1) + "," + jsonArray.substring(1);
+    setVariable("json_rows", rows, "r");
+}
+
+// 最后一行时输出完整 JSON
+// 判断最后一行：下一条没有数据了
+if (true) {
+    // 默认最后输出
+}
+
+json_payload = getVariable("json_rows", "[]");
+]]></jsScript_text>
+      </jsScript>
+    </jsScripts>
+    <jsScriptsCompatible>
+      <jsScript>
+        <jsScript_filename/>
+        <jsScript_name>生成JSON_兼容</jsScript_name>
+        <jsScript_text><![CDATA[// ========================================
+// 【修改】将下面的字段名改为你实际的字段名
+// ========================================
+var fieldNames = ["id","name","phone","email","age","address","create_time"];
+
+var obj = {};
+for (var f = 0; f < fieldNames.length; f++) {
+    var fn = fieldNames[f];
+    var val = row[fn];
+    obj[fn] = val == null ? "" : String(val);
+}
+
+var json_payload = JSON.stringify(obj);
+]]></jsScript_text>
+      </jsScript>
+    </jsScriptsCompatible>
+    <compatible>N</compatible>
+    <step_type>
+      <GUI>
+        <xloc>320</xloc>
+        <yloc>160</yloc>
+      </GUI>
+    </step_type>
+  </step>
+  <step>
+    <name>调用解密EXE</name>
+    <type>ExecProcess</type>
+    <description>【确认】调用 SM4 解密工具，将 json_payload 传入 EXE 的 stdin，从 stdout 获取解密结果</description>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partition>
+      <partition_type>none</partition_type>
+      <partition_size_per_row>Y</partition_size_per_row>
+    </partition>
+    <processcmd><![CDATA[D:\KettleSM4Decryptor\KettleSM4Decryptor.exe]]></processcmd>
+    <processstdin>json_payload</processstdin>
+    <processstdout>decrypted_json</processstdout>
+    <processstderr>decrypt_error</processstderr>
+    <resultfield>exit_code</resultfield>
+    <resolve_variables>Y</resolve_variables>
+    <step_type>
+      <GUI>
+        <xloc>512</xloc>
+        <yloc>160</yloc>
+      </GUI>
+    </step_type>
+  </step>
+  <step>
+    <name>解析解密结果</name>
+    <type>JsonInput</type>
+    <description>【修改】解析解密后的 JSON，提取各字段。需要按你的实际字段修改输出字段列表</description>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partition>
+      <partition_type>none</partition_type>
+      <partition_size_per_row>Y</partition_size_per_row>
+    </partition>
+    <source_field_name>decrypted_json</source_field_name>
+    <source_configuration>
+      <source>field</source>
+    </source_configuration>
+    <fields>
+      <JsonInputField>
+        <name>id</name>
+        <path>$..id</path>
+        <type>String</type>
+        <length>-1</length>
+        <precision>-1</precision>
+      </JsonInputField>
+      <JsonInputField>
+        <name>name</name>
+        <path>$..name</path>
+        <type>String</type>
+        <length>-1</length>
+        <precision>-1</precision>
+      </JsonInputField>
+      <JsonInputField>
+        <name>phone</name>
+        <path>$..phone</path>
+        <type>String</type>
+        <length>-1</length>
+        <precision>-1</precision>
+      </JsonInputField>
+      <JsonInputField>
+        <name>email</name>
+        <path>$..email</path>
+        <type>String</type>
+        <length>-1</length>
+        <precision>-1</precision>
+      </JsonInputField>
+      <JsonInputField>
+        <name>age</name>
+        <path>$..age</path>
+        <type>String</type>
+        <length>-1</length>
+        <precision>-1</precision>
+      </JsonInputField>
+      <JsonInputField>
+        <name>address</name>
+        <path>$..address</path>
+        <type>String</type>
+        <length>-1</length>
+        <precision>-1</precision>
+      </JsonInputField>
+      <JsonInputField>
+        <name>create_time</name>
+        <path>$..create_time</path>
+        <type>String</type>
+        <length>-1</length>
+        <precision>-1</precision>
+      </JsonInputField>
+    </fields>
+    <step_type>
+      <GUI>
+        <xloc>704</xloc>
+        <yloc>160</yloc>
+      </GUI>
+    </step_type>
+  </step>
+  <step_error_handling>
+    <error_handler>
+      <stepname>调用解密EXE</stepname>
+      <error_description/>
+    </error_handler>
+  </step_error_handling>
+  <slave-step-copy-partition-distribution>
+    <slave_configs/>
+  </slave-step-copy-partition-distribution>
+  <cluster_schema>
+    <cluster_schema/>
+  </cluster_schema>
+  <remotesteps>
+    <input>
+      <remote_step>
+        <name>表输入</name>
+        <schema>TableInput</schema>
+        <desired>1</desired>
+      </remote_step>
+    </input>
+    <output>
+      <remote_step>
+        <name>解析解密结果</name>
+        <schema>JsonInput</schema>
+        <desired>1</desired>
+      </remote_step>
+    </output>
+  </remotesteps>
+  <slave-step-copy-partition-distribution>
+    <slave_configs/>
+  </slave-step-copy-partition-distribution>
+  <step_performance>
+    <step_performance/>
+  </step_performance>
+</transformation>
