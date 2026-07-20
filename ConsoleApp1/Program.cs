@@ -1,6 +1,7 @@
 using MyModularity.Encryption4;
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.IO;
 using System.Web.Script.Serialization;
 
@@ -29,6 +30,9 @@ namespace ConsoleApp1
 
         static int Main(string[] args)
         {
+            // 性能计时器
+            Stopwatch sw = Stopwatch.StartNew();
+
             try
             {
                 // 从 stdin 读取完整 JSON 输入
@@ -37,6 +41,7 @@ namespace ConsoleApp1
                 // 空输入直接返回空数组
                 if (string.IsNullOrWhiteSpace(inputJson))
                 {
+                    Console.Error.WriteLine(string.Format("[INFO] 处理完成: 共 0 条记录, 耗时 {0:F3}s", sw.Elapsed.TotalSeconds));
                     Console.WriteLine("[]");
                     return 0;
                 }
@@ -47,12 +52,17 @@ namespace ConsoleApp1
 
                 if (rows == null || rows.Count == 0)
                 {
+                    Console.Error.WriteLine(string.Format("[INFO] 处理完成: 共 0 条记录, 耗时 {0:F3}s", sw.Elapsed.TotalSeconds));
                     Console.WriteLine("[]");
                     return 0;
                 }
 
                 // 初始化解密器（复用同一实例处理所有行）
                 SM4Service sm4 = new SM4Service();
+
+                // 统计计数器
+                int totalDecrypted = 0;
+                int totalFailed = 0;
 
                 // 逐行扫描，自动识别 encryv1_ 开头的字段并解密
                 foreach (var row in rows)
@@ -72,11 +82,13 @@ namespace ConsoleApp1
                             {
                                 string decrypted = sm4.DecryptByJava(strValue, SM4_KEY);
                                 row[key] = decrypted;
+                                totalDecrypted++;
                             }
                             catch (Exception ex)
                             {
                                 // 解密失败：保留原值，错误信息写入 stderr
                                 Console.Error.WriteLine(string.Format("[WARN] 字段 \"{0}\" 解密失败: {1}", key, ex.Message));
+                                totalFailed++;
                             }
                         }
                     }
@@ -85,11 +97,28 @@ namespace ConsoleApp1
                 // 输出解密后的完整 JSON
                 string outputJson = serializer.Serialize(rows);
                 Console.WriteLine(outputJson);
+
+                // 输出统计摘要到 stderr
+                sw.Stop();
+                if (totalFailed > 0)
+                {
+                    Console.Error.WriteLine(string.Format(
+                        "[INFO] 处理完成: 共 {0} 条记录, 解密 {1} 个字段, 失败 {2} 个, 耗时 {3:F3}s",
+                        rows.Count, totalDecrypted, totalFailed, sw.Elapsed.TotalSeconds));
+                }
+                else
+                {
+                    Console.Error.WriteLine(string.Format(
+                        "[INFO] 处理完成: 共 {0} 条记录, 解密 {1} 个字段, 耗时 {2:F3}s",
+                        rows.Count, totalDecrypted, sw.Elapsed.TotalSeconds));
+                }
                 return 0;
             }
             catch (Exception ex)
             {
+                sw.Stop();
                 Console.Error.WriteLine(string.Format("[ERROR] {0}", ex.Message));
+                Console.Error.WriteLine(string.Format("[INFO] 处理完成: 共 0 条记录, 解密 0 个字段, 耗时 {0:F3}s", sw.Elapsed.TotalSeconds));
                 return 1;
             }
         }
