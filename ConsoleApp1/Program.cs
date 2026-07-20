@@ -47,6 +47,11 @@ namespace ConsoleApp1
                 }
 
                 // 解析 JSON 数组
+                // 性能备忘（实测：1000x10 半解密=0.327s，1000x20 半解密=0.494s，1000x30 半解密=0.735s，线性 OK）
+                // 如遇宽表 / 大字段，建议改用 Json.NET（Newtonsoft.Json）替代 JavaScriptSerializer：
+                //   反射开销低 3-5 倍，且无 2MB MaxJsonLength 默认上限
+                // 临时扩大当前限制（不切换库）的写法：
+                // var serializer = new JavaScriptSerializer() { MaxJsonLength = int.MaxValue, RecursionLimit = int.MaxValue };
                 var serializer = new JavaScriptSerializer();
                 var rows = serializer.Deserialize<List<Dictionary<string, object>>>(inputJson);
 
@@ -95,6 +100,8 @@ namespace ConsoleApp1
                 }
 
                 // 输出解密后的完整 JSON
+                // 如启用 MaxJsonLength（见上方注释），此处序列化时同样需要传 MaxJsonLength：
+                //   var serializer = new System.Web.Script.Serialization.JavaScriptSerializer() { MaxJsonLength = int.MaxValue };
                 string outputJson = serializer.Serialize(rows);
                 Console.WriteLine(outputJson);
 
