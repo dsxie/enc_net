@@ -83,16 +83,27 @@ namespace ConsoleApp1
                         string strValue = value as string;
                         if (strValue != null && strValue.StartsWith(CIPHER_PREFIX))
                         {
+                            string decrypted = null;
                             try
                             {
-                                string decrypted = sm4.DecryptByJava(strValue, SM4_KEY);
+                                // DecryptByJava 内部吞了部分异常并返回错误占位串
+                                // 这里既捕获异常，又检查返回值，失败时保持原值
+                                decrypted = sm4.DecryptByJava(strValue, SM4_KEY);
+                            }
+                            catch (Exception)
+                            {
+                                decrypted = null;
+                            }
+
+                            // 失败判定：抛异常、返回 null、或返回 "解密出错:" 占位串
+                            if (!string.IsNullOrEmpty(decrypted) && !decrypted.StartsWith("解密出错:"))
+                            {
                                 row[key] = decrypted;
                                 totalDecrypted++;
                             }
-                            catch (Exception ex)
+                            else
                             {
-                                // 解密失败：保留原值，错误信息写入 stderr
-                                Console.Error.WriteLine(string.Format("[WARN] 字段 \"{0}\" 解密失败: {1}", key, ex.Message));
+                                // 失败：保留原密文
                                 totalFailed++;
                             }
                         }
@@ -107,18 +118,9 @@ namespace ConsoleApp1
 
                 // 输出统计摘要到 stderr
                 sw.Stop();
-                if (totalFailed > 0)
-                {
-                    Console.Error.WriteLine(string.Format(
-                        "[INFO] 处理完成: 共 {0} 条记录, 解密 {1} 个字段, 失败 {2} 个, 耗时 {3:F3}s",
-                        rows.Count, totalDecrypted, totalFailed, sw.Elapsed.TotalSeconds));
-                }
-                else
-                {
-                    Console.Error.WriteLine(string.Format(
-                        "[INFO] 处理完成: 共 {0} 条记录, 解密 {1} 个字段, 耗时 {2:F3}s",
-                        rows.Count, totalDecrypted, sw.Elapsed.TotalSeconds));
-                }
+                Console.Error.WriteLine(string.Format(
+                    "[INFO] 处理完成: 共 {0} 条记录, 解密 {1} 个字段, 失败 {2} 个, 耗时 {3:F3}s",
+                    rows.Count, totalDecrypted, totalFailed, sw.Elapsed.TotalSeconds));
                 return 0;
             }
             catch (Exception ex)
