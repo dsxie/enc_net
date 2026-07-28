@@ -1,12 +1,24 @@
 @echo off
+chcp 65001 >nul
 REM ============================================================
-REM   KettleSM4DecryptorApi - HTTP self-test
+REM   KettleSM4DecryptorApi - HTTP self-test (simulates Kettle)
 REM
 REM   Usage: First double-click KettleSM4DecryptorApi.exe to
 REM         start the service (keep the window open), then
 REM         double-click this script.
-REM   Default probes localhost:8088. To probe another port:
-REM         test_API.bat 9090
+REM   Default probes localhost:9099. To probe another port:
+REM         test_api.bat 9090
+REM
+REM   What it does:
+REM     [1] GET  /health         health check
+REM     [2] POST /decrypt        simulates Kettle: shows the JSON
+REM                              array it sends and the JSON array
+REM                              the API returns (after SM4 decrypt)
+REM     [3] POST /decrypt with bad body, expect 400.
+REM
+REM   This file stays 100%% ASCII; Chinese shown in the window is
+REM   produced by the PowerShell snippets below (UTF-8 output),
+REM   which is why chcp 65001 is set at the top.
 REM ============================================================
 
 setlocal
@@ -45,8 +57,12 @@ echo [1/3] Probe %URL%/health ...
 if errorlevel 1 goto :summary
 echo.
 
-echo [2/3] POST %URL%/decrypt with sample JSON ...
-type "%DATA%" | %PS% "$ErrorActionPreference='Stop'; $body = [Console]::In.ReadToEnd(); $r = Invoke-WebRequest -Uri '%URL%/decrypt' -Method POST -ContentType 'application/json; charset=utf-8' -Body $body -UseBasicParsing -TimeoutSec 30; $cnt = ([regex]::Matches($r.Content, 'encryv1_')).Count; '[OK] status=' + $r.StatusCode + ' body_bytes=' + $r.Content.Length + ' encryv1_remaining=' + $cnt + ' (non-zero is OK - failed decryptions are preserved by design)'"
+echo [2/3] Simulate Kettle: POST %URL%/decrypt with sample JSON array ...
+echo ----- Kettle INPUT (request body, JSON array) -----
+type "%DATA%"
+echo.
+echo ----- Kettle OUTPUT (response body, JSON array after SM4 decrypt) -----
+type "%DATA%" | %PS% "$ErrorActionPreference='Stop'; $body = [Console]::In.ReadToEnd(); $r = Invoke-WebRequest -Uri '%URL%/decrypt' -Method POST -ContentType 'application/json; charset=utf-8' -Body $body -UseBasicParsing -TimeoutSec 30; try { $pretty = $r.Content | ConvertFrom-Json | ConvertTo-Json -Depth 10 } catch { $pretty = $r.Content }; Write-Host ''; Write-Host ('status=' + $r.StatusCode + ', body_bytes=' + $r.Content.Length); Write-Host '----- BEGIN RESPONSE -----'; Write-Host $pretty; Write-Host '----- END RESPONSE -----'"
 if errorlevel 1 goto :summary
 echo.
 
