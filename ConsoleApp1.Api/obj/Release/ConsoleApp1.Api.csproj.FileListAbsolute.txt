@@ -1,0 +1,15 @@
+D:\project\ConsoleApp2\ConsoleApp1.Api\bin\Release\KettleSM4DecryptorApi.exe.config
+D:\project\ConsoleApp2\ConsoleApp1.Api\bin\Release\KettleSM4DecryptorApi.exe
+D:\project\ConsoleApp2\ConsoleApp1.Api\bin\Release\KettleSM4DecryptorApi.pdb
+D:\project\ConsoleApp2\ConsoleApp1.Api\bin\Release\BouncyCastle.Crypto.dll
+D:\project\ConsoleApp2\ConsoleApp1.Api\bin\Release\mscorlib.dll
+D:\project\ConsoleApp2\ConsoleApp1.Api\bin\Release\MyModularity.Printer.dll
+D:\project\ConsoleApp2\ConsoleApp1.Api\bin\Release\zh-Hans\mscorlib.resources.dll
+D:\project\ConsoleApp2\ConsoleApp1.Api\bin\Release\normidna.nlp
+D:\project\ConsoleApp2\ConsoleApp1.Api\bin\Release\normnfc.nlp
+D:\project\ConsoleApp2\ConsoleApp1.Api\bin\Release\normnfd.nlp
+D:\project\ConsoleApp2\ConsoleApp1.Api\bin\Release\normnfkc.nlp
+D:\project\ConsoleApp2\ConsoleApp1.Api\bin\Release\normnfkd.nlp
+D:\project\ConsoleApp2\ConsoleApp1.Api\obj\Release\ConsoleApp1.Api.csprojResolveAssemblyReference.cache
+D:\project\ConsoleApp2\ConsoleApp1.Api\obj\Release\KettleSM4DecryptorApi.exe
+D:\project\ConsoleApp2\ConsoleApp1.Api\obj\Release\KettleSM4DecryptorApi.pdb

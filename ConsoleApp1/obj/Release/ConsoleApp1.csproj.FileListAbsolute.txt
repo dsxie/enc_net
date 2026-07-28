@@ -1,0 +1,15 @@
+D:\project\ConsoleApp2\ConsoleApp1\bin\Release\ConsoleApp1.exe.config
+D:\project\ConsoleApp2\ConsoleApp1\bin\Release\ConsoleApp1.exe
+D:\project\ConsoleApp2\ConsoleApp1\bin\Release\ConsoleApp1.pdb
+D:\project\ConsoleApp2\ConsoleApp1\bin\Release\BouncyCastle.Crypto.dll
+D:\project\ConsoleApp2\ConsoleApp1\bin\Release\mscorlib.dll
+D:\project\ConsoleApp2\ConsoleApp1\bin\Release\MyModularity.Printer.dll
+D:\project\ConsoleApp2\ConsoleApp1\bin\Release\zh-Hans\mscorlib.resources.dll
+D:\project\ConsoleApp2\ConsoleApp1\bin\Release\normidna.nlp
+D:\project\ConsoleApp2\ConsoleApp1\bin\Release\normnfc.nlp
+D:\project\ConsoleApp2\ConsoleApp1\bin\Release\normnfd.nlp
+D:\project\ConsoleApp2\ConsoleApp1\bin\Release\normnfkc.nlp
+D:\project\ConsoleApp2\ConsoleApp1\bin\Release\normnfkd.nlp
+D:\project\ConsoleApp2\ConsoleApp1\obj\Release\ConsoleApp1.csprojResolveAssemblyReference.cache
+D:\project\ConsoleApp2\ConsoleApp1\obj\Release\ConsoleApp1.exe
+D:\project\ConsoleApp2\ConsoleApp1\obj\Release\ConsoleApp1.pdb
