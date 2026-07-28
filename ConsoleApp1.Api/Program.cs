@@ -22,6 +22,12 @@ namespace ConsoleApp1.Api
         /// <summary>最大请求体大小（与老版本默认同步，留余量给大字段）</summary>
         private const int MAX_REQUEST_BODY = 16 * 1024 * 1024;
 
+        /// <summary>--verbose 时日志里打印的 body 字节上限（避免大 JSON 刷屏）</summary>
+        private const int LOG_BODY_MAX_BYTES = 2048;
+
+        /// <summary>是否在 stderr 打印请求/响应 body 完整内容；默认仅打印摘要行</summary>
+        private static bool _verbose;
+
         private static readonly JavaScriptSerializer Json = new JavaScriptSerializer();
 
         /// <summary>简易 HTML 帮助页缓存</summary>
@@ -34,6 +40,7 @@ namespace ConsoleApp1.Api
             {
                 port = DEFAULT_PORT;
             }
+            _verbose = ParseVerboseFlag(args);
 
             string prefix = string.Format("http://+:{0}/", port);
             HttpListener listener = new HttpListener();
@@ -204,6 +211,16 @@ namespace ConsoleApp1.Api
                 return;
             }
 
+            // [REQ] 摘要：每次请求的关键信息（远程、字节数、时间戳）
+            string ts = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss");
+            Console.Error.WriteLine(string.Format(
+                "[REQ] {0} {1} POST /decrypt body_bytes={2}",
+                ts, remote, body.Length));
+            if (_verbose)
+            {
+                Console.Error.WriteLine("  [IN]  " + TruncateForLog(body));
+            }
+
             DecryptResult result;
             try
             {
@@ -217,9 +234,15 @@ namespace ConsoleApp1.Api
             }
 
             WriteRaw(ctx, 200, result.OutputJson, "application/json");
+
+            // [RESP] 摘要：每次响应的关键信息（记录数、加密字段统计、耗时）
             Console.Error.WriteLine(string.Format(
-                "[INFO] {0} POST /decrypt -> 200 records={1}, decrypted={2}, failed={3}, elapsed={4:F3}s",
-                remote, result.TotalRecords, result.TotalDecrypted, result.TotalFailed, result.ElapsedSeconds));
+                "[RESP] {0} status=200 records={1} decrypted={2} failed={3} elapsed={4:F3}s body_bytes={5}",
+                ts, result.TotalRecords, result.TotalDecrypted, result.TotalFailed, result.ElapsedSeconds, result.OutputJson.Length));
+            if (_verbose)
+            {
+                Console.Error.WriteLine("  [OUT] " + TruncateForLog(result.OutputJson));
+            }
         }
 
         /// <summary>
@@ -261,7 +284,8 @@ namespace ConsoleApp1.Api
             sb.AppendLine("<h2>部署提示</h2>");
             sb.AppendLine("<ul><li>若监听失败提示 URL 命名空间权限，请以管理员身份执行：<br><code>netsh http add urlacl url=http://+:" + DEFAULT_PORT + "/ user=Everyone</code></li>");
             sb.AppendLine("<li>开放 Windows 防火墙入站：<br><code>netsh advfirewall firewall add rule name=\"KettleSM4DecryptorApi\" dir=in action=allow protocol=TCP localport=" + DEFAULT_PORT + "</code></li>");
-            sb.AppendLine("<li>更换端口启动：<br><code>KettleSM4DecryptorApi.exe --port 9090</code></li></ul>");
+            sb.AppendLine("<li>更换端口启动：<br><code>KettleSM4DecryptorApi.exe --port 9090</code></li>");
+            sb.AppendLine("<li>调试时把每次请求/响应 body 完整内容打到 stderr：<br><code>KettleSM4DecryptorApi.exe --verbose</code>（默认仅打摘要行 [REQ] / [RESP]）</li></ul>");
             sb.AppendLine("</body></html>");
             return sb.ToString();
         }
@@ -298,6 +322,45 @@ namespace ConsoleApp1.Api
                 return string.Empty;
             }
             return s.Replace("\\", "\\\\").Replace("\"", "\\\"").Replace("\r", "").Replace("\n", " ");
+        }
+
+        /// <summary>
+        /// 解析 --verbose / --log-body 选项；任一出现即开启 body 完整打印。
+        /// </summary>
+        private static bool ParseVerboseFlag(string[] args)
+        {
+            if (args == null)
+            {
+                return false;
+            }
+            foreach (var a in args)
+            {
+                if (string.Equals(a, "--verbose", StringComparison.OrdinalIgnoreCase) ||
+                    string.Equals(a, "--log-body", StringComparison.OrdinalIgnoreCase))
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        /// <summary>
+        /// 按 UTF-8 字节数截断 body 用于日志输出；超出则追加 (truncated, total=N bytes)。
+        /// </summary>
+        private static string TruncateForLog(string s)
+        {
+            if (string.IsNullOrEmpty(s))
+            {
+                return string.Empty;
+            }
+            int total = Encoding.UTF8.GetByteCount(s);
+            if (total <= LOG_BODY_MAX_BYTES)
+            {
+                return s;
+            }
+            // 简化策略：按字符数粗略截断（中文 UTF-8 占 3 byte，按 max/2 估上限）
+            int maxChars = Math.Min(s.Length, LOG_BODY_MAX_BYTES / 2);
+            return s.Substring(0, maxChars) + "... (truncated, total=" + total + " bytes)";
         }
     }
 }
